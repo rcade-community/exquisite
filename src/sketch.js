@@ -1,8 +1,8 @@
 import p5 from "p5";
-// import { PLAYER_1, SYSTEM } from "@rcade/plugin-input-classic";
+import { PLAYER_1, SYSTEM } from "@rcade/plugin-input-classic";
 
-const WIDTH = 300;
-const HEIGHT = 300;
+const WIDTH = 250;
+const HEIGHT = 250;
 
 const sketch = (p) => {
   let images = [];
@@ -47,6 +47,10 @@ const sketch = (p) => {
     if (PLAYER_1.DPAD.left) {
       midIdx  = (midIdx  - 1 + NUM_IMAGES) % NUM_IMAGES;
     }
+
+    // if (p.key === 'a') leftIdx  = (leftIdx  + 1) % NUM_IMAGES;
+    // if (p.key === 's') midIdx   = (midIdx   + 1) % NUM_IMAGES;
+    // if (p.key === 'd') rightIdx = (rightIdx + 1) % NUM_IMAGES;
   };
 };
 
