@@ -3,23 +3,56 @@ import { PLAYER_1, SYSTEM } from "@rcade/plugin-input-classic";
 
 const WIDTH = 250;
 const HEIGHT = 250;
+const NUM_TRACKS = 5;
+
+// panelAudios[col][trackIdx] — independent Audio per panel so panels never share an instance
+const panelAudios = [0, 1, 2].map(() =>
+  Array.from({ length: NUM_TRACKS }, (_, i) => {
+    const a = new Audio(`${i + 1}.m4a`);
+    a.preload = "auto";
+    return a;
+  })
+);
+const panelTimers = [null, null, null];
+
+const stopPanel = (col) => {
+  if (panelTimers[col]) { clearTimeout(panelTimers[col]); panelTimers[col] = null; }
+  panelAudios[col].forEach(a => { a.pause(); a.currentTime = 0; });
+};
+
+const playSlice = (col, trackIdx) => {
+  stopPanel(col);
+  const audio = panelAudios[col][trackIdx];
+  const start = () => {
+    const sliceDur = audio.duration / 3;
+    audio.currentTime = col * sliceDur;
+    audio.play();
+    panelTimers[col] = setTimeout(() => audio.pause(), sliceDur * 1000);
+  };
+  if (audio.readyState >= 1) {
+    start();
+  } else {
+    audio.addEventListener("loadedmetadata", start, { once: true });
+  }
+};
 
 const sketch = (p) => {
   let images = [];
-  const NUM_IMAGES = 5;
-
   let leftIdx = 0;
   let midIdx = 0;
   let rightIdx = 0;
 
   p.preload = () => {
-    for (let i = 1; i <= NUM_IMAGES; i++) {
+    for (let i = 1; i <= NUM_TRACKS; i++) {
       images.push(p.loadImage(`${i}.jpeg`));
     }
   };
 
   p.setup = () => {
     p.createCanvas(WIDTH, HEIGHT);
+    playSlice(0, leftIdx);
+    playSlice(1, midIdx);
+    playSlice(2, rightIdx);
   };
 
   p.draw = () => {
@@ -38,103 +71,10 @@ const sketch = (p) => {
   };
 
   p.keyPressed = () => {
-    if (PLAYER_1.DPAD.down) {
-      leftIdx  = (leftIdx  + 1) % NUM_IMAGES;
-    }
-    if (PLAYER_1.DPAD.up) {
-      leftIdx  = (leftIdx  - 1 + NUM_IMAGES) % NUM_IMAGES;
-    }
-    if (PLAYER_1.DPAD.left) {
-      midIdx  = (midIdx  - 1 + NUM_IMAGES) % NUM_IMAGES;
-    }
-
-    // if (p.key === 'a') leftIdx  = (leftIdx  + 1) % NUM_IMAGES;
-    // if (p.key === 's') midIdx   = (midIdx   + 1) % NUM_IMAGES;
-    // if (p.key === 'd') rightIdx = (rightIdx + 1) % NUM_IMAGES;
+    if (p.key === "a") { leftIdx  = (leftIdx  + 1) % NUM_TRACKS; playSlice(0, leftIdx); }
+    if (p.key === "s") { midIdx   = (midIdx   + 1) % NUM_TRACKS; playSlice(1, midIdx); }
+    if (p.key === "d") { rightIdx = (rightIdx + 1) % NUM_TRACKS; playSlice(2, rightIdx); }
   };
 };
 
 new p5(sketch, document.getElementById("sketch"));
-
-
-// import p5 from "p5";
-// import { PLAYER_1, SYSTEM } from "@rcade/plugin-input-classic";
-
-// // Rcade game dimensions
-// const WIDTH = 300;
-// const HEIGHT = 300;
-
-// p.preload = () => {
-//   img1 =loadImage("public/1.jpg")
-// }
-
-// const sketch = (p) => {
-
-//   p.setup = () => {
-//     p.createCanvas(WIDTH, HEIGHT);
-//   }
-//   p.draw = () => {
-//     p.image(img1, 0, 0, WIDTH, HEIGHT);
-//   }
-// }
-// const sketch = (p) => {
-//     let x;
-//     let y;
-//     const speed = 4;
-//     const ballSize = 20;
-//     let gameStarted = false;
-
-//     p.setup = () => {
-//         p.createCanvas(WIDTH, HEIGHT);
-//         x = WIDTH / 2;
-//         y = HEIGHT / 2;
-//     };
-
-//     p.draw = () => {
-//         p.background(26, 26, 46);
-
-//         if (!gameStarted) {
-//             // Show start screen
-//             p.fill(255);
-//             p.textSize(18);
-//             p.textAlign(p.CENTER, p.CENTER);
-//             p.text("Press 1P START", WIDTH / 2, HEIGHT / 2);
-//             p.textSize(12);
-//             p.text("Use D-PAD to move", WIDTH / 2, HEIGHT / 2 + 30);
-
-//             if (SYSTEM.ONE_PLAYER) {
-//                 gameStarted = true;
-//             }
-//             return;
-//         }
-
-//         // Handle input from arcade controls
-//         if (PLAYER_1.DPAD.up) {
-//             y -= speed;
-//         }
-//         if (PLAYER_1.DPAD.down) {
-//             y += speed;
-//         }
-//         if (PLAYER_1.DPAD.left) {
-//             x -= speed;
-//         }
-//         if (PLAYER_1.DPAD.right) {
-//             x += speed;
-//         }
-
-//         // Keep ball in bounds
-//         x = p.constrain(x, ballSize / 2, WIDTH - ballSize / 2);
-//         y = p.constrain(y, ballSize / 2, HEIGHT - ballSize / 2);
-
-//         // Draw ball (change color when A is pressed)
-//         if (PLAYER_1.A) {
-//             p.fill(255, 100, 100);
-//         } else if (PLAYER_1.B) {
-//             p.fill(100, 255, 100);
-//         } else {
-//             p.fill(100, 200, 255);
-//         }
-//         p.noStroke();
-//         p.ellipse(x, y, ballSize, ballSize);
-//     };
-// };
