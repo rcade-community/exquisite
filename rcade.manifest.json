@@ -1,0 +1,18 @@
+{
+  "$schema": "https://rcade.dev/manifest.schema.json",
+  "name": "exquisite",
+  "display_name": "exquisite",
+  "description": "Switch up the parts",
+  "visibility": "public",
+  "authors": [
+    {
+      "display_name": "Elijah"
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "@rcade/input-classic",
+      "version": "1.0.0"
+    }
+  ]
+}
