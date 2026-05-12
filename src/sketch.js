@@ -1,8 +1,8 @@
 import p5 from "p5";
 // import { PLAYER_1, SYSTEM } from "@rcade/plugin-input-classic";
 
-const WIDTH = 600;
-const HEIGHT = 600;
+const WIDTH = 300;
+const HEIGHT = 300;
 
 const sketch = (p) => {
   let images = [];
